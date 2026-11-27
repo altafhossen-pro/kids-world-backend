@@ -22,7 +22,7 @@ const { sendTelegramNotification } = require('../../utils/telegram');
 
 const Blocklist = require('../blocklist/blocklist.model');
 
-const checkIsBlocked = async (ip, phone) => {
+const checkIsBlocked = async (ip, phone, visitorId = null, deviceFingerprint = null) => {
   const query = [];
   if (ip) query.push({ type: 'ip', value: ip });
   if (phone) {
@@ -32,6 +32,8 @@ const checkIsBlocked = async (ip, phone) => {
       query.push({ type: 'phone', value: phone });
     }
   }
+  if (visitorId) query.push({ type: 'visitorId', value: String(visitorId).trim() });
+  if (deviceFingerprint) query.push({ type: 'fingerprint', value: String(deviceFingerprint).trim() });
 
   if (query.length === 0) return false;
 
@@ -61,12 +63,17 @@ exports.createOrder = async (req, res) => {
     orderData.user = req.user._id;
     orderData.isGuestOrder = false;
 
-    // Capture IP Address
+    // Capture IP Address, Visitor ID & Device Fingerprint
     const clientIp = req.headers['x-forwarded-for']?.split(',')[0] || req.socket?.remoteAddress || req.ip;
     const ipAddress = clientIp ? clientIp.toString().trim() : undefined;
     orderData.ipAddress = ipAddress;
 
-    // Check if user IP or phone is blocked
+    const visitorId = (orderData.visitorId || req.headers['x-visitor-id'] || '').toString().trim() || undefined;
+    const deviceFingerprint = (orderData.deviceFingerprint || req.headers['x-device-fingerprint'] || '').toString().trim() || undefined;
+    if (visitorId) orderData.visitorId = visitorId;
+    if (deviceFingerprint) orderData.deviceFingerprint = deviceFingerprint;
+
+    // Check if user IP, phone, visitorId or deviceFingerprint is blocked
     const userPhone = req.user.phone || req.user.phoneNumber;
     const shippingPhone = orderData.shippingAddress?.phone;
 
@@ -75,13 +82,14 @@ exports.createOrder = async (req, res) => {
     if (userPhone) phonesToCheck.push(userPhone);
     if (shippingPhone && shippingPhone !== userPhone) phonesToCheck.push(shippingPhone);
 
-    const blockRecord = await checkIsBlocked(ipAddress, phonesToCheck);
+    const blockRecord = await checkIsBlocked(ipAddress, phonesToCheck, visitorId, deviceFingerprint);
     if (blockRecord) {
       return sendResponse({
         res,
         statusCode: 403,
         success: false,
-        message: blockRecord.responseMsg || 'Your IP address or phone number has been blocked from placing orders.'
+        message: blockRecord.responseMsg || 'আপনার অর্ডারটি এই মুহূর্তে নেওয়া যাচ্ছে না, দয়া করে আমাদের সাপোর্টে যোগাযোগ করুন।',
+        data: { isBlocked: true }
       });
     }
 
@@ -2662,20 +2670,26 @@ exports.createGuestOrder = async (req, res) => {
     orderData.user = null;
     orderData.isGuestOrder = true;
 
-    // Capture IP Address
+    // Capture IP Address, Visitor ID & Device Fingerprint
     const clientIp = req.headers['x-forwarded-for']?.split(',')[0] || req.socket?.remoteAddress || req.ip;
     const ipAddress = clientIp ? clientIp.toString().trim() : undefined;
     orderData.ipAddress = ipAddress;
 
-    // Check if IP or guest phone is blocked
+    const visitorId = (orderData.visitorId || req.headers['x-visitor-id'] || '').toString().trim() || undefined;
+    const deviceFingerprint = (orderData.deviceFingerprint || req.headers['x-device-fingerprint'] || '').toString().trim() || undefined;
+    if (visitorId) orderData.visitorId = visitorId;
+    if (deviceFingerprint) orderData.deviceFingerprint = deviceFingerprint;
+
+    // Check if IP, guest phone, visitorId or deviceFingerprint is blocked
     const blockCheckPhone = orderData.guestInfo?.phone || (orderData.shippingAddress && orderData.shippingAddress.phone);
-    const blockRecord = await checkIsBlocked(ipAddress, blockCheckPhone);
+    const blockRecord = await checkIsBlocked(ipAddress, blockCheckPhone, visitorId, deviceFingerprint);
     if (blockRecord) {
       return sendResponse({
         res,
         statusCode: 403,
         success: false,
-        message: blockRecord.responseMsg || 'Your IP address or phone number has been blocked from placing orders.'
+        message: blockRecord.responseMsg || 'আপনার অর্ডারটি এই মুহূর্তে নেওয়া যাচ্ছে না, দয়া করে আমাদের সাপোর্টে যোগাযোগ করুন।',
+        data: { isBlocked: true }
       });
     }
 

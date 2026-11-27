@@ -3,7 +3,7 @@ const mongoose = require('mongoose');
 const blocklistSchema = new mongoose.Schema({
   type: { 
     type: String, 
-    enum: ['ip', 'phone'], 
+    enum: ['ip', 'phone', 'visitorId', 'fingerprint'], 
     required: true 
   },
   value: { 

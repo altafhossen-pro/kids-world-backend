@@ -6,12 +6,12 @@ exports.blockEntity = async (req, res) => {
   try {
     const { type, value, reason, responseMsg, days } = req.body;
 
-    if (!type || !['ip', 'phone'].includes(type)) {
+    if (!type || !['ip', 'phone', 'visitorId', 'fingerprint'].includes(type)) {
       return sendResponse({
         res,
         statusCode: 400,
         success: false,
-        message: 'Valid block type (ip or phone) is required'
+        message: 'Valid block type (ip, phone, visitorId, or fingerprint) is required'
       });
     }
 
@@ -36,7 +36,7 @@ exports.blockEntity = async (req, res) => {
     if (existingBlock) {
       // Update existing
       existingBlock.type = type;
-      existingBlock.reason = reason || existingBlock.reason;
+      if (reason !== undefined) existingBlock.reason = reason;
       if (responseMsg !== undefined) existingBlock.responseMsg = responseMsg;
       existingBlock.expiresAt = expiresAt;
       existingBlock.blockedBy = req.user._id;
@@ -133,7 +133,7 @@ exports.getAllBlocks = async (req, res) => {
     await Blocklist.deleteMany({ expiresAt: { $lt: new Date() } });
 
     const query = {};
-    if (type && ['ip', 'phone'].includes(type)) {
+    if (type && ['ip', 'phone', 'visitorId', 'fingerprint'].includes(type)) {
       query.type = type;
     }
 

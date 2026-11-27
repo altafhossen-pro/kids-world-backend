@@ -118,6 +118,8 @@ const orderSchema = new mongoose.Schema({
     isGuestOrder: { type: Boolean, default: false }, // To distinguish guest orders
     createdBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User' }, // For manual orders
     ipAddress: { type: String }, // To track IP address of the order
+    visitorId: { type: String, index: true }, // Persistent browser visitor ID
+    deviceFingerprint: { type: String, index: true }, // Silent device/browser fingerprint
     // Guest order customer information (for checkout guest orders)
     guestInfo: {
         name: { type: String },
