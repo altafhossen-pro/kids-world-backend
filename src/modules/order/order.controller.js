@@ -21,10 +21,15 @@ const socketConfig = require('../../socket');
 const { sendTelegramNotification } = require('../../utils/telegram');
 
 const Blocklist = require('../blocklist/blocklist.model');
+const { normalizeIp, ipv4ToInt, isIpInCidr } = require('../../utils/ipUtils');
 
 const checkIsBlocked = async (ip, phone, visitorId = null, deviceFingerprint = null) => {
   const query = [];
-  if (ip) query.push({ type: 'ip', value: ip });
+  const cleanIp = normalizeIp(ip);
+  if (ip) query.push({ type: 'ip', value: String(ip).trim() });
+  if (cleanIp && cleanIp !== String(ip || '').trim()) {
+    query.push({ type: 'ip', value: cleanIp });
+  }
   if (phone) {
     if (Array.isArray(phone)) {
       phone.forEach(p => { if (p) query.push({ type: 'phone', value: p }) });
@@ -37,21 +42,42 @@ const checkIsBlocked = async (ip, phone, visitorId = null, deviceFingerprint = n
 
   if (query.length === 0) return false;
 
+  const notExpiredCondition = {
+    $or: [
+      { expiresAt: null },
+      { expiresAt: { $gt: new Date() } },
+      { expiresAt: { $exists: false } }
+    ]
+  };
+
   const blocks = await Blocklist.find({
     $and: [
       { $or: query },
-      {
-        $or: [
-          { expiresAt: null },
-          { expiresAt: { $gt: new Date() } },
-          { expiresAt: { $exists: false } }
-        ]
-      }
+      notExpiredCondition
     ]
   });
 
-  return blocks.length > 0 ? blocks[0] : null;
+  if (blocks.length > 0) return blocks[0];
+
+  // Check CIDR subnet blocks (e.g. 103.145.74.0/24) for IPv4 addresses
+  if (cleanIp && ipv4ToInt(cleanIp) !== null) {
+    const cidrBlocks = await Blocklist.find({
+      $and: [
+        { type: 'ip', value: { $regex: '/' } },
+        notExpiredCondition
+      ]
+    });
+    for (const block of cidrBlocks) {
+      if (isIpInCidr(cleanIp, block.value)) {
+        return block;
+      }
+    }
+  }
+
+  return null;
 };
+
+exports.checkIsBlocked = checkIsBlocked;
 
 exports.createOrder = async (req, res) => {
   try {

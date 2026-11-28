@@ -1,10 +1,12 @@
 const Blocklist = require('./blocklist.model');
 const sendResponse = require('../../utils/sendResponse');
+const { normalizeIp, normalizeIpv4Cidr } = require('../../utils/ipUtils');
 
-// Block an IP or Phone
+// Block an IP, IP/CIDR, Phone, Visitor ID, or Fingerprint
 exports.blockEntity = async (req, res) => {
   try {
-    const { type, value, reason, responseMsg, days } = req.body;
+    const { type, reason, responseMsg, days } = req.body;
+    let value = req.body.value !== undefined ? String(req.body.value).trim() : '';
 
     if (!type || !['ip', 'phone', 'visitorId', 'fingerprint'].includes(type)) {
       return sendResponse({
@@ -22,6 +24,23 @@ exports.blockEntity = async (req, res) => {
         success: false,
         message: 'Block value is required'
       });
+    }
+
+    if (type === 'ip') {
+      if (value.includes('/')) {
+        const normalizedCidr = normalizeIpv4Cidr(value);
+        if (!normalizedCidr) {
+          return sendResponse({
+            res,
+            statusCode: 400,
+            success: false,
+            message: 'Invalid IPv4 CIDR range format (example: 103.145.74.0/24)'
+          });
+        }
+        value = normalizedCidr;
+      } else {
+        value = normalizeIp(value);
+      }
     }
 
     let expiresAt = null;
