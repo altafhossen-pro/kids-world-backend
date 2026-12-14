@@ -4125,14 +4125,40 @@ exports.addOrderToSteadfast = async (req, res) => {
       });
     }
 
+    // Guard: Do NOT mark as shipped/added if Steadfast returned 200 without a consignment_id
+    const consignment = steadfastResponse.data?.consignment;
+    if (!consignment || !consignment.consignment_id) {
+      const missingMsg =
+        steadfastResponse.data?.message ||
+        (steadfastResponse.data?.errors ? JSON.stringify(steadfastResponse.data.errors) : null) ||
+        'Steadfast did not return a consignment_id. Order was not marked as shipped.';
+
+      await logSteadfastError(
+        'Create Order Missing Consignment ID',
+        new Error(missingMsg),
+        {
+          orderId: order.orderId,
+          invoice: steadfastOrderData.invoice,
+          phone: steadfastOrderData.recipient_phone,
+          steadfastResponse: steadfastResponse.data
+        }
+      );
+
+      return sendResponse({
+        res,
+        statusCode: 400,
+        success: false,
+        message: missingMsg,
+        error: steadfastResponse.data
+      });
+    }
+
     // Update order with Steadfast information and change status to shipped
     order.isAddedIntoSteadfast = true;
     order.status = 'shipped';
-    if (steadfastResponse.data?.consignment?.consignment_id) {
-      order.steadfastConsignmentId = steadfastResponse.data.consignment.consignment_id.toString();
-    }
-    if (steadfastResponse.data?.consignment?.tracking_code) {
-      order.steadfastTrackingCode = steadfastResponse.data.consignment.tracking_code;
+    order.steadfastConsignmentId = consignment.consignment_id.toString();
+    if (consignment.tracking_code) {
+      order.steadfastTrackingCode = consignment.tracking_code;
     }
 
     // Update status timestamps
