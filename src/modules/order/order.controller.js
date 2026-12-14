@@ -4095,7 +4095,6 @@ exports.addOrderToSteadfast = async (req, res) => {
       recipient_address: recipientAddress.substring(0, 250), // Ensure max 250 chars
       cod_amount: order.total || 0,
       note: order.orderNotes || undefined,
-      item_description: itemDescription || undefined,
       delivery_type: 0 // 0 = home delivery
     };
 
