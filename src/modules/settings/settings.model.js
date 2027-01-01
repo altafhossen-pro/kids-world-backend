@@ -238,6 +238,7 @@ const settingsSchema = new mongoose.Schema({
   // Site Settings (General Configuration)
   siteSettings: {
     logoUrl: { type: String, default: '' },
+    faviconUrl: { type: String, default: '' },
     ogImage: { type: String, default: '' },
     isVideoAutoplayEnabled: { type: Boolean, default: true },
     videoMenu: {
