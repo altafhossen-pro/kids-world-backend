@@ -361,6 +361,14 @@ const settingsSchema = new mongoose.Schema({
     instagram: { type: String, default: '' },
     manual: { type: String, default: '' },
     other: { type: String, default: '' }
+  },
+
+  // Custom Site Scripts (<head> and <body>)
+  siteScripts: {
+    isEnabled: { type: Boolean, default: true },
+    headScript: { type: String, default: '' },
+    bodyScript: { type: String, default: '' },
+    excludeAdmin: { type: Boolean, default: true }
   }
 }, {
   timestamps: true,

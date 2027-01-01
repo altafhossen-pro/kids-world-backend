@@ -1089,5 +1089,69 @@ exports.getPublicPaymentSettings = async (req, res) => {
   }
 };
 
+// Get custom site scripts (<head> and <body>)
+exports.getSiteScripts = async (req, res) => {
+  try {
+    const settings = await Settings.findOne().select('siteScripts');
+    const scripts = settings?.siteScripts || {};
+
+    return sendResponse({
+      res,
+      statusCode: 200,
+      success: true,
+      message: 'Site scripts retrieved successfully',
+      data: {
+        isEnabled: scripts.isEnabled !== undefined ? Boolean(scripts.isEnabled) : true,
+        headScript: scripts.headScript || '',
+        bodyScript: scripts.bodyScript || '',
+        excludeAdmin: scripts.excludeAdmin !== undefined ? Boolean(scripts.excludeAdmin) : true
+      }
+    });
+  } catch (error) {
+    return sendResponse({
+      res,
+      statusCode: 500,
+      success: false,
+      message: error.message || 'Server error'
+    });
+  }
+};
+
+// Update custom site scripts (<head> and <body>) - Admin only
+exports.updateSiteScripts = async (req, res) => {
+  try {
+    const { isEnabled, headScript, bodyScript, excludeAdmin } = req.body;
+
+    let settings = await Settings.findOne();
+    if (!settings) {
+      settings = new Settings();
+    }
+
+    settings.siteScripts = {
+      isEnabled: isEnabled !== undefined ? Boolean(isEnabled) : true,
+      headScript: typeof headScript === 'string' ? headScript : '',
+      bodyScript: typeof bodyScript === 'string' ? bodyScript : '',
+      excludeAdmin: excludeAdmin !== undefined ? Boolean(excludeAdmin) : true
+    };
+    settings.updatedBy = req.user._id;
+    await settings.save();
+
+    return sendResponse({
+      res,
+      statusCode: 200,
+      success: true,
+      message: 'Site scripts updated successfully',
+      data: settings.siteScripts
+    });
+  } catch (error) {
+    return sendResponse({
+      res,
+      statusCode: 500,
+      success: false,
+      message: error.message || 'Server error'
+    });
+  }
+};
+
 
 

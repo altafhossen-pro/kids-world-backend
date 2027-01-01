@@ -41,6 +41,10 @@ router.put('/steadfast', verifyToken, verifyTokenAdmin, settingsController.updat
 router.get('/site-settings', cacheMiddleware, settingsController.getSiteSettings);
 router.put('/site-settings', verifyToken, verifyTokenAdmin, settingsController.updateSiteSettings);
 
+// Custom site scripts (<head> & <body>) endpoints
+router.get('/site-scripts', settingsController.getSiteScripts);
+router.put('/site-scripts', verifyToken, verifyTokenAdmin, settingsController.updateSiteScripts);
+
 // Homepage layout endpoints
 router.get('/homepage-layout', cacheMiddleware, settingsController.getHomepageLayoutSettings);
 router.put('/homepage-layout', verifyToken, verifyTokenAdmin, settingsController.updateHomepageLayoutSettings);
