@@ -329,7 +329,30 @@ class VisitorService {
                 }
             }
 
-            await session.save();
+            try {
+                await session.save();
+            } catch (saveErr) {
+                if (saveErr && saveErr.code === 11000) {
+                    session = await VisitorSession.findOne({ visitorId, sessionDate: today });
+                    if (session) {
+                        session.pageViewsCount += 1;
+                        session.lastUrl = url;
+                        session.lastTitle = title;
+                        session.lastSeenAt = now;
+                        if (hasCart) {
+                            session.hasCart = true;
+                            session.cartItems = cartItems;
+                            session.cartTotal = cartTotal;
+                        }
+                        if (visitedCheckout) session.visitedCheckout = true;
+                        await session.save();
+                    } else {
+                        throw saveErr;
+                    }
+                } else {
+                    throw saveErr;
+                }
+            }
 
             // Log Footprint Journey Event
             let eventType = 'page_view';

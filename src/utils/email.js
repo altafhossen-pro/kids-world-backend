@@ -10,10 +10,11 @@ const createTransporter = async () => {
   const user = settings?.smtpUser || process.env.SMTP_EMAIL;
   const pass = settings?.smtpPass || process.env.SMTP_PASSWORD;
 
+  const portNum = Number(port) || 587;
   const transporterConfig = {
     host,
-    port,
-    secure: false, // true for 465, false for 587 (STARTTLS)
+    port: portNum,
+    secure: portNum === 465, // true for 465 (SSL), false for 587 (STARTTLS)
     auth: {
       user,
       pass

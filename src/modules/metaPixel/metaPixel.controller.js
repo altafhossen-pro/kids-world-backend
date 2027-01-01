@@ -1,7 +1,10 @@
 const crypto = require('crypto');
+const https = require('https');
 const axios = require('axios');
 const MetaPixel = require('./metaPixel.model');
 const sendResponse = require('../../utils/sendResponse');
+
+const ipv4Agent = new https.Agent({ family: 4 });
 
 // Helper to hash values with SHA-256 for Meta Event Match Quality (EMQ)
 const hashData = (value) => {
@@ -281,6 +284,7 @@ exports.trackServerEvent = async (req, res) => {
 
     const response = await axios.post(metaUrl, requestBody, {
       headers: { 'Content-Type': 'application/json' },
+      httpsAgent: ipv4Agent,
       timeout: 8000
     });
 
@@ -365,6 +369,7 @@ exports.sendTestEvent = async (req, res) => {
 
     const response = await axios.post(metaUrl, testPayload, {
       headers: { 'Content-Type': 'application/json' },
+      httpsAgent: ipv4Agent,
       timeout: 10000
     });
 

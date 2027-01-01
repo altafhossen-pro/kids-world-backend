@@ -305,10 +305,11 @@ exports.testEmailConfig = async (req, res) => {
       });
     }
 
+    const portNum = Number(port) || 587;
     const transporter = nodemailer.createTransport({
       host,
-      port,
-      secure: false, // true for 465, false for 587
+      port: portNum,
+      secure: portNum === 465, // true for 465 (SSL), false for 587 (STARTTLS)
       auth: {
         user,
         pass
