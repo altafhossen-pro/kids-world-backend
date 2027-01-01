@@ -2,6 +2,7 @@
 const sendResponse = require('../../utils/sendResponse');
 const Settings = require('./settings.model');
 const EmailSmsSettings = require('./emailSmsSettings.model');
+const { myCache } = require('../../utils/cache');
 
 // Get current settings
 exports.getSettings = async (req, res) => {
@@ -48,6 +49,9 @@ exports.updateSettings = async (req, res) => {
     }
 
     await settings.save();
+
+    // Clear cached site-settings immediately so changes reflect on reload
+    myCache.del(['/api/v1/settings/site-settings', '/api/v1/settings']);
 
     return sendResponse({
       res,
@@ -141,6 +145,9 @@ exports.updateLoyaltySettings = async (req, res) => {
 
     await settings.save();
 
+    // Clear cached site-settings immediately so changes reflect on reload
+    myCache.del(['/api/v1/settings/site-settings', '/api/v1/settings']);
+
     return sendResponse({
       res,
       statusCode: 200,
@@ -204,6 +211,9 @@ exports.updateDeliveryChargeSettings = async (req, res) => {
 
     await settings.save();
 
+    // Clear cached site-settings immediately so changes reflect on reload
+    myCache.del(['/api/v1/settings/site-settings', '/api/v1/settings']);
+
     return sendResponse({
       res,
       statusCode: 200,
@@ -264,6 +274,9 @@ exports.updateEmailSMSSettings = async (req, res) => {
     settings.updatedBy = req.user._id;
 
     await settings.save();
+
+    // Clear cached site-settings immediately so changes reflect on reload
+    myCache.del(['/api/v1/settings/site-settings', '/api/v1/settings']);
 
     return sendResponse({
       res,
@@ -476,6 +489,9 @@ exports.updateAffiliateSettings = async (req, res) => {
 
     await settings.save();
 
+    // Clear cached site-settings immediately so changes reflect on reload
+    myCache.del(['/api/v1/settings/site-settings', '/api/v1/settings']);
+
     return sendResponse({
       res,
       statusCode: 200,
@@ -550,6 +566,9 @@ exports.updateSteadfastSettings = async (req, res) => {
 
     await settings.save();
 
+    // Clear cached site-settings immediately so changes reflect on reload
+    myCache.del(['/api/v1/settings/site-settings', '/api/v1/settings']);
+
     return sendResponse({
       res,
       statusCode: 200,
@@ -615,6 +634,9 @@ exports.updateSiteSettings = async (req, res) => {
     settings.updatedBy = req.user._id;
 
     await settings.save();
+
+    // Clear cached site-settings immediately so changes reflect on reload
+    myCache.del(['/api/v1/settings/site-settings', '/api/v1/settings']);
 
     return sendResponse({
       res,
@@ -696,6 +718,9 @@ exports.updateHomepageLayoutSettings = async (req, res) => {
 
     await settings.save();
 
+    // Clear cached site-settings immediately so changes reflect on reload
+    myCache.del(['/api/v1/settings/site-settings', '/api/v1/settings']);
+
     return sendResponse({
       res,
       statusCode: 200,
@@ -758,6 +783,9 @@ exports.updateTelegramSettings = async (req, res) => {
     settings.updatedBy = req.user._id;
 
     await settings.save();
+
+    // Clear cached site-settings immediately so changes reflect on reload
+    myCache.del(['/api/v1/settings/site-settings', '/api/v1/settings']);
 
     return sendResponse({
       res,
@@ -968,6 +996,9 @@ exports.updateSupportSettings = async (req, res) => {
     settings.updatedBy = req.user._id;
     await settings.save();
 
+    // Clear cached site-settings immediately so changes reflect on reload
+    myCache.del(['/api/v1/settings/site-settings', '/api/v1/settings']);
+
     return sendResponse({
       res,
       statusCode: 200,
@@ -1043,6 +1074,9 @@ exports.updatePiprapaySettings = async (req, res) => {
 
     settings.updatedBy = req.user._id;
     await settings.save();
+
+    // Clear cached site-settings immediately so changes reflect on reload
+    myCache.del(['/api/v1/settings/site-settings', '/api/v1/settings']);
 
     return sendResponse({
       res,
@@ -1136,6 +1170,9 @@ exports.updateSiteScripts = async (req, res) => {
     };
     settings.updatedBy = req.user._id;
     await settings.save();
+
+    // Clear cached site-settings immediately so changes reflect on reload
+    myCache.del(['/api/v1/settings/site-settings', '/api/v1/settings']);
 
     return sendResponse({
       res,
